@@ -1,0 +1,330 @@
+"use client";
+
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Image from "next/image";
+import { ImagePlusIcon, Loader2Icon, StarIcon, Trash2Icon, XIcon } from "lucide-react";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { DialogFooter } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { menuItemSchema, type MenuItemFormValues } from "@/features/menu-items/schema";
+import { resolveImageUrl, toMajorUnits } from "@/lib/utils";
+import type { Category, MenuItem, MenuItemImage } from "@/types/models";
+
+const UNCATEGORIZED = "__none__";
+
+export interface MenuItemSubmit {
+  values: MenuItemFormValues;
+  /** New files to upload after the item is saved. */
+  files: File[];
+}
+
+interface MenuItemFormProps {
+  mode: "create" | "edit";
+  categories: Category[];
+  item?: MenuItem;
+  defaultCurrency?: string | null;
+  onSubmit: (data: MenuItemSubmit) => void;
+  onCancel: () => void;
+  isPending?: boolean;
+  /** Edit mode: delete an already-uploaded image. */
+  onDeleteImage?: (imageId: string) => void;
+  deletingImageId?: string | null;
+}
+
+export function MenuItemForm({
+  mode,
+  categories,
+  item,
+  defaultCurrency,
+  onSubmit,
+  onCancel,
+  isPending,
+  onDeleteImage,
+  deletingImageId,
+}: MenuItemFormProps) {
+  const [files, setFiles] = useState<File[]>([]);
+
+  const form = useForm<MenuItemFormValues>({
+    resolver: zodResolver(menuItemSchema),
+    defaultValues: {
+      name: item?.name ?? "",
+      price: item ? toMajorUnits(item.price) : 0,
+      categoryId: item?.categoryId ?? UNCATEGORIZED,
+      description: item?.description ?? "",
+      currency: item?.currency ?? defaultCurrency ?? "",
+      isEnabled: item?.isEnabled ?? true,
+      isVisible: item?.isVisible ?? true,
+    },
+  });
+
+  const existingImages: MenuItemImage[] = item?.images ?? [];
+
+  function handleSubmit(values: MenuItemFormValues) {
+    onSubmit({ values, files });
+  }
+
+  function addFiles(list: FileList | null) {
+    if (!list) return;
+    setFiles((prev) => [...prev, ...Array.from(list)]);
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Name</FormLabel>
+              <FormControl>
+                <Input placeholder="Margherita Pizza" autoFocus {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            control={form.control}
+            name="price"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Price</FormLabel>
+                <FormControl>
+                  <NumberInput
+                    min={0}
+                    step="0.01"
+                    placeholder="0.00"
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    name={field.name}
+                    ref={field.ref}
+                  />
+                </FormControl>
+                <FormDescription>In major units (e.g. 12.50).</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="currency"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Currency</FormLabel>
+                <FormControl>
+                  <Input placeholder="USD" {...field} value={field.value ?? ""} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <FormField
+          control={form.control}
+          name="categoryId"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Category</FormLabel>
+              <Select value={field.value} onValueChange={field.onChange}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose a category" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value={UNCATEGORIZED}>Uncategorised</SelectItem>
+                  {categories.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="description"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Description</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder="Fresh tomatoes, mozzarella, basil…"
+                  {...field}
+                  value={field.value ?? ""}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            control={form.control}
+            name="isEnabled"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                <div className="space-y-0.5">
+                  <FormLabel>Enabled</FormLabel>
+                  <FormDescription>Available for ordering.</FormDescription>
+                </div>
+                <FormControl>
+                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="isVisible"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                <div className="space-y-0.5">
+                  <FormLabel>Visible</FormLabel>
+                  <FormDescription>Shown on the public menu.</FormDescription>
+                </div>
+                <FormControl>
+                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+        </div>
+
+        {/* Images */}
+        <div className="space-y-2">
+          <FormLabel>Images</FormLabel>
+          <div className="flex flex-wrap gap-3">
+            {existingImages.map((img) => (
+              <div
+                key={img.id}
+                className="relative size-20 overflow-hidden rounded-md border"
+              >
+                <Image
+                  src={resolveImageUrl(img.url) ?? ""}
+                  alt=""
+                  fill
+                  sizes="80px"
+                  className="object-cover"
+                  unoptimized
+                />
+                {img.isPrimary ? (
+                  <Badge className="absolute top-1 left-1 gap-1 px-1 py-0">
+                    <StarIcon className="size-3" />
+                  </Badge>
+                ) : null}
+                {onDeleteImage ? (
+                  <button
+                    type="button"
+                    onClick={() => onDeleteImage(img.id)}
+                    disabled={deletingImageId === img.id}
+                    className="absolute top-1 right-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
+                    aria-label="Delete image"
+                  >
+                    {deletingImageId === img.id ? (
+                      <Loader2Icon className="size-3 animate-spin" />
+                    ) : (
+                      <Trash2Icon className="size-3" />
+                    )}
+                  </button>
+                ) : null}
+              </div>
+            ))}
+
+            {files.map((file, i) => (
+              <div
+                key={`${file.name}-${i}`}
+                className="relative size-20 overflow-hidden rounded-md border border-dashed"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={URL.createObjectURL(file)}
+                  alt={file.name}
+                  className="size-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setFiles((prev) => prev.filter((_, idx) => idx !== i))}
+                  className="absolute top-1 right-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
+                  aria-label="Remove"
+                >
+                  <XIcon className="size-3" />
+                </button>
+              </div>
+            ))}
+
+            <label className="flex size-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed text-muted-foreground hover:bg-accent">
+              <ImagePlusIcon className="size-5" />
+              <span className="text-[10px]">Add</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  addFiles(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          </div>
+          <FormDescription>
+            PNG or JPG, up to 5&nbsp;MB each.{" "}
+            {mode === "create"
+              ? "Images upload after the item is created."
+              : "New images upload when you save."}
+          </FormDescription>
+        </div>
+
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={isPending}
+          >
+            Cancel
+          </Button>
+          <Button type="submit" disabled={isPending}>
+            {isPending ? <Loader2Icon className="size-4 animate-spin" /> : null}
+            {mode === "edit" ? "Save changes" : "Create item"}
+          </Button>
+        </DialogFooter>
+      </form>
+    </Form>
+  );
+}
+
+export { UNCATEGORIZED };
