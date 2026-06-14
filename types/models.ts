@@ -119,3 +119,17 @@ export interface PublicTableLookup {
   table: RestaurantTable;
   restaurant: Restaurant;
 }
+
+/** A single day's view count, `date` as `YYYY-MM-DD` (UTC). */
+export interface ViewPoint {
+  date: string;
+  count: number;
+}
+
+/** `GET /analytics/views` payload — total + per-day series over the range. */
+export interface ViewsAnalytics {
+  total: number;
+  series: ViewPoint[];
+  from: string;
+  to: string;
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { MapPinIcon, PhoneIcon, SearchXIcon, UtensilsCrossedIcon } from "lucide-react";
 import { SearchInput } from "@/components/common/search-input";
@@ -15,10 +15,26 @@ import {
   usePublicMenu,
 } from "@/features/public-menu/hooks";
 import { getApiErrorStatus } from "@/lib/api/errors";
+import { trackView } from "@/features/analytics/api";
 import type { MenuItem } from "@/types/models";
+
+/**
+ * Slugs already tracked in this page session. Module-scoped (not a ref) so it
+ * survives React Strict Mode's dev mount/unmount/remount cycle and any re-render,
+ * guaranteeing a single view POST per page load.
+ */
+const trackedSlugs = new Set<string>();
 
 export function PublicMenuView({ slug }: { slug: string }) {
   const { data: menu, isLoading, isError, error } = usePublicMenu(slug);
+
+  // Record a view once per load, without blocking render. Errors are ignored —
+  // tracking must never disrupt the public menu for a diner.
+  useEffect(() => {
+    if (trackedSlugs.has(slug)) return;
+    trackedSlugs.add(slug);
+    void trackView(slug).catch(() => {});
+  }, [slug]);
 
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");

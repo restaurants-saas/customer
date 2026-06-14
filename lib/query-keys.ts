@@ -7,6 +7,12 @@ export interface MenuItemListParams extends PaginationParams {
   search?: string;
 }
 
+/** Date-range params accepted by the views-analytics endpoint. */
+export interface ViewsAnalyticsParams {
+  from?: string;
+  to?: string;
+}
+
 /**
  * Centralised React Query key factory. Keeping keys here keeps invalidation
  * consistent across feature modules.
@@ -43,6 +49,11 @@ export const queryKeys = {
   qr: {
     main: ["qr", "main"] as const,
     table: (tableId: string) => ["qr", "table", tableId] as const,
+  },
+
+  analytics: {
+    views: (params: ViewsAnalyticsParams) =>
+      ["analytics", "views", params] as const,
   },
 
   publicMenu: {

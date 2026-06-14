@@ -22,12 +22,14 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { RoleGate } from "@/features/auth/components/role-gate";
+import { ViewsAnalyticsCard } from "@/features/analytics/components/views-analytics-card";
 import { useMe } from "@/features/auth/hooks";
 import { useRestaurant } from "@/features/restaurant/hooks";
 import { useCategories } from "@/features/categories/hooks";
 import { useMenuItems } from "@/features/menu-items/hooks";
 import { useTables } from "@/features/tables/hooks";
 import { useUsers } from "@/features/users/hooks";
+import { MANAGER_ROLES } from "@/lib/constants";
 import { env } from "@/lib/env";
 
 function StatCard({
@@ -148,6 +150,10 @@ export default function DashboardPage() {
           <StaffStatCard />
         </RoleGate>
       </div>
+
+      <RoleGate allow={MANAGER_ROLES}>
+        <ViewsAnalyticsCard />
+      </RoleGate>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
