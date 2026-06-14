@@ -28,6 +28,14 @@ export const queryKeys = {
     detail: (id: string) => ["users", "detail", id] as const,
   },
 
+  roles: {
+    all: ["roles"] as const,
+    list: () => ["roles", "list"] as const,
+    detail: (id: string) => ["roles", "detail", id] as const,
+  },
+
+  permissions: ["permissions"] as const,
+
   categories: {
     all: ["categories"] as const,
     list: () => ["categories", "list"] as const,

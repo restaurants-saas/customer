@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { RestaurantForm } from "@/features/restaurant/components/restaurant-form";
 import { useRestaurant, useUpdateRestaurant } from "@/features/restaurant/hooks";
 import { usePermissions } from "@/features/auth/hooks";
+import { PERMISSIONS } from "@/lib/constants";
 import type { UpdateRestaurantValues } from "@/features/restaurant/schema";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import { StoreIcon } from "lucide-react";
@@ -16,7 +17,8 @@ import { StoreIcon } from "lucide-react";
 export default function RestaurantPage() {
   const { data: restaurant, isLoading, isError } = useRestaurant();
   const updateMutation = useUpdateRestaurant();
-  const { isOwner } = usePermissions();
+  const { has } = usePermissions();
+  const canManage = has(PERMISSIONS.RESTAURANT_MANAGE);
 
   async function handleSubmit(values: UpdateRestaurantValues) {
     // Send only non-empty fields; empty strings stay out of the partial update.
@@ -37,7 +39,7 @@ export default function RestaurantPage() {
         title="Restaurant"
         description="Your restaurant profile and public-facing details."
         actions={
-          !isOwner ? <Badge variant="muted">View only</Badge> : undefined
+          !canManage ? <Badge variant="muted">View only</Badge> : undefined
         }
       />
 
@@ -56,7 +58,7 @@ export default function RestaurantPage() {
               restaurant={restaurant}
               onSubmit={handleSubmit}
               isPending={updateMutation.isPending}
-              readOnly={!isOwner}
+              readOnly={!canManage}
             />
           )}
         </CardContent>

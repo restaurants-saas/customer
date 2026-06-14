@@ -25,7 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { RoleGate } from "@/features/auth/components/role-gate";
+import { PermissionGate } from "@/features/auth/components/permission-gate";
 import { TableForm } from "@/features/tables/components/table-form";
 import {
   useCreateTable,
@@ -36,7 +36,7 @@ import {
 } from "@/features/tables/hooks";
 import { useDownloadTableQr } from "@/features/qr-codes/hooks";
 import type { TableFormValues } from "@/features/tables/schema";
-import { MANAGER_ROLES } from "@/lib/constants";
+import { PERMISSIONS } from "@/lib/constants";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import type { RestaurantTable } from "@/types/models";
 
@@ -155,7 +155,7 @@ export default function TablesPage() {
                 <CopyIcon className="size-4" />
                 Copy link
               </DropdownMenuItem>
-              <RoleGate allow={MANAGER_ROLES}>
+              <PermissionGate require={PERMISSIONS.QR_MANAGE}>
                 <DropdownMenuItem
                   onClick={() =>
                     downloadQr.mutate(
@@ -169,16 +169,20 @@ export default function TablesPage() {
                   <DownloadIcon className="size-4" />
                   Download QR
                 </DropdownMenuItem>
+              </PermissionGate>
+              <PermissionGate require={PERMISSIONS.TABLE_EDIT}>
                 <DropdownMenuItem onClick={() => openEdit(row)}>
                   <PencilIcon className="size-4" />
                   Edit
                 </DropdownMenuItem>
+              </PermissionGate>
+              <PermissionGate require={PERMISSIONS.QR_MANAGE}>
                 <DropdownMenuItem onClick={() => setRegenerating(row)}>
                   <RefreshCwIcon className="size-4" />
                   Regenerate QR
                 </DropdownMenuItem>
-              </RoleGate>
-              <RoleGate allow={["OWNER"]}>
+              </PermissionGate>
+              <PermissionGate require={PERMISSIONS.TABLE_DELETE}>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   variant="destructive"
@@ -187,7 +191,7 @@ export default function TablesPage() {
                   <Trash2Icon className="size-4" />
                   Delete
                 </DropdownMenuItem>
-              </RoleGate>
+              </PermissionGate>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -201,12 +205,12 @@ export default function TablesPage() {
         title="Tables"
         description="Each table gets a unique QR code that opens your menu."
         actions={
-          <RoleGate allow={MANAGER_ROLES}>
+          <PermissionGate require={PERMISSIONS.TABLE_CREATE}>
             <Button onClick={openCreate}>
               <PlusIcon className="size-4" />
               New table
             </Button>
-          </RoleGate>
+          </PermissionGate>
         }
       />
 
@@ -220,12 +224,12 @@ export default function TablesPage() {
           title: "No tables yet",
           description: "Create a table to generate its QR code.",
           action: (
-            <RoleGate allow={MANAGER_ROLES}>
+            <PermissionGate require={PERMISSIONS.TABLE_CREATE}>
               <Button onClick={openCreate}>
                 <PlusIcon className="size-4" />
                 New table
               </Button>
-            </RoleGate>
+            </PermissionGate>
           ),
         }}
       />

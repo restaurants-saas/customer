@@ -17,7 +17,6 @@ import { Separator } from "@/components/ui/separator";
 import { LoadingSkeleton } from "@/components/common/loading-skeleton";
 import { useLogout, useMe } from "@/features/auth/hooks";
 import { useRestaurant } from "@/features/restaurant/hooks";
-import { ROLE_LABELS } from "@/lib/constants";
 import { initials } from "@/lib/utils";
 
 function DetailRow({ label, value }: { label: string; value?: React.ReactNode }) {
@@ -55,13 +54,13 @@ export default function ProfilePage() {
                 </Avatar>
                 <div>
                   <p className="text-lg font-semibold">{user.name}</p>
-                  <Badge variant="muted">{ROLE_LABELS[user.role]}</Badge>
+                  <Badge variant="muted">{user.role?.name ?? "—"}</Badge>
                 </div>
               </div>
               <Separator className="my-4" />
               <div className="divide-y">
                 <DetailRow label="Phone" value={user.phone} />
-                <DetailRow label="Role" value={ROLE_LABELS[user.role]} />
+                <DetailRow label="Role" value={user.role?.name ?? "—"} />
                 <DetailRow label="Restaurant" value={restaurant?.name} />
               </div>
             </>

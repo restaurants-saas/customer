@@ -27,25 +27,27 @@ import { useMainQr, useDownloadMainQr, useDownloadTableQr } from "@/features/qr-
 import { useTables } from "@/features/tables/hooks";
 import { useRestaurant } from "@/features/restaurant/hooks";
 import { usePermissions } from "@/features/auth/hooks";
+import { PERMISSIONS } from "@/lib/constants";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import type { RestaurantTable } from "@/types/models";
 
 export default function QrCodesPage() {
-  const { isManager } = usePermissions();
+  const { has } = usePermissions();
+  const canManageQr = has(PERMISSIONS.QR_MANAGE);
   const { data: restaurant } = useRestaurant();
   const { data: mainQr, isLoading: loadingMain, isError } = useMainQr();
   const downloadMain = useDownloadMainQr();
   const downloadTable = useDownloadTableQr();
   const { data: tables = [], isLoading: loadingTables } = useTables();
 
-  if (!isManager) {
+  if (!canManageQr) {
     return (
       <div className="space-y-6">
         <PageHeader title="QR Codes" />
         <EmptyState
           icon={LockIcon}
           title="No access"
-          description="Only owners and admins can manage QR codes."
+          description="You don't have permission to manage QR codes."
         />
       </div>
     );

@@ -9,7 +9,7 @@ import { FormModal } from "@/components/common/form-modal";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { RoleGate } from "@/features/auth/components/role-gate";
+import { PermissionGate } from "@/features/auth/components/permission-gate";
 import { CategoryForm } from "@/features/categories/components/category-form";
 import {
   useCategories,
@@ -18,7 +18,7 @@ import {
   useUpdateCategory,
 } from "@/features/categories/hooks";
 import type { CategoryFormValues } from "@/features/categories/schema";
-import { MANAGER_ROLES, OWNER_ONLY } from "@/lib/constants";
+import { PERMISSIONS } from "@/lib/constants";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import { formatDate } from "@/lib/utils";
 import type { Category } from "@/types/models";
@@ -100,7 +100,7 @@ export default function CategoriesPage() {
       headerClassName: "w-0",
       cell: (row) => (
         <div className="flex justify-end gap-1">
-          <RoleGate allow={MANAGER_ROLES}>
+          <PermissionGate require={PERMISSIONS.CATEGORY_EDIT}>
             <Button
               variant="ghost"
               size="icon"
@@ -109,8 +109,8 @@ export default function CategoriesPage() {
             >
               <PencilIcon className="size-4" />
             </Button>
-          </RoleGate>
-          <RoleGate allow={OWNER_ONLY}>
+          </PermissionGate>
+          <PermissionGate require={PERMISSIONS.CATEGORY_DELETE}>
             <Button
               variant="ghost"
               size="icon"
@@ -119,7 +119,7 @@ export default function CategoriesPage() {
             >
               <Trash2Icon className="size-4 text-destructive" />
             </Button>
-          </RoleGate>
+          </PermissionGate>
         </div>
       ),
     },
@@ -131,12 +131,12 @@ export default function CategoriesPage() {
         title="Categories"
         description="Organise your menu into sections shown to diners."
         actions={
-          <RoleGate allow={MANAGER_ROLES}>
+          <PermissionGate require={PERMISSIONS.CATEGORY_CREATE}>
             <Button onClick={openCreate}>
               <PlusIcon className="size-4" />
               New category
             </Button>
-          </RoleGate>
+          </PermissionGate>
         }
       />
 
@@ -150,12 +150,12 @@ export default function CategoriesPage() {
           title: "No categories yet",
           description: "Create your first category to start grouping menu items.",
           action: (
-            <RoleGate allow={MANAGER_ROLES}>
+            <PermissionGate require={PERMISSIONS.CATEGORY_CREATE}>
               <Button onClick={openCreate}>
                 <PlusIcon className="size-4" />
                 New category
               </Button>
-            </RoleGate>
+            </PermissionGate>
           ),
         }}
       />

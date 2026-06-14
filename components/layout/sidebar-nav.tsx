@@ -14,7 +14,7 @@ function isActive(pathname: string, href: string) {
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const { can } = usePermissions();
+  const { has } = usePermissions();
 
   return (
     <div className="flex h-full flex-col gap-2">
@@ -27,7 +27,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
         {NAV_SECTIONS.map((section) => {
           const items = section.items.filter(
-            (item) => !item.roles || can(item.roles),
+            (item) => !item.permission || has(item.permission),
           );
           if (items.length === 0) return null;
           return (

@@ -2,6 +2,7 @@ import {
   LayoutDashboardIcon,
   StoreIcon,
   UsersIcon,
+  ShieldIcon,
   FolderTreeIcon,
   UtensilsIcon,
   TableIcon,
@@ -10,14 +11,14 @@ import {
   SettingsIcon,
   type LucideIcon,
 } from "lucide-react";
-import type { UserRole } from "@/types/models";
+import { PERMISSIONS } from "@/lib/constants";
 
 export interface NavItem {
   label: string;
   href: string;
   icon: LucideIcon;
-  /** If set, only these roles see the item. Undefined = all authenticated users. */
-  roles?: UserRole[];
+  /** If set, only users with this permission see the item. Undefined = all authed users. */
+  permission?: string;
 }
 
 export interface NavSection {
@@ -35,26 +36,57 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: "Menu",
     items: [
-      { label: "Categories", href: "/dashboard/categories", icon: FolderTreeIcon },
-      { label: "Menu Items", href: "/dashboard/menu-items", icon: UtensilsIcon },
+      {
+        label: "Categories",
+        href: "/dashboard/categories",
+        icon: FolderTreeIcon,
+        permission: PERMISSIONS.CATEGORY_VIEW,
+      },
+      {
+        label: "Menu Items",
+        href: "/dashboard/menu-items",
+        icon: UtensilsIcon,
+        permission: PERMISSIONS.MENU_VIEW,
+      },
     ],
   },
   {
     title: "Operations",
     items: [
-      { label: "Tables", href: "/dashboard/tables", icon: TableIcon },
-      { label: "QR Codes", href: "/dashboard/qr-codes", icon: QrCodeIcon },
+      {
+        label: "Tables",
+        href: "/dashboard/tables",
+        icon: TableIcon,
+        permission: PERMISSIONS.TABLE_VIEW,
+      },
+      {
+        label: "QR Codes",
+        href: "/dashboard/qr-codes",
+        icon: QrCodeIcon,
+        permission: PERMISSIONS.QR_MANAGE,
+      },
     ],
   },
   {
     title: "Administration",
     items: [
-      { label: "Restaurant", href: "/dashboard/restaurant", icon: StoreIcon },
+      {
+        label: "Restaurant",
+        href: "/dashboard/restaurant",
+        icon: StoreIcon,
+        permission: PERMISSIONS.RESTAURANT_MANAGE,
+      },
       {
         label: "Staff Users",
         href: "/dashboard/users",
         icon: UsersIcon,
-        roles: ["OWNER", "ADMIN"],
+        permission: PERMISSIONS.STAFF_VIEW,
+      },
+      {
+        label: "Roles",
+        href: "/dashboard/roles",
+        icon: ShieldIcon,
+        permission: PERMISSIONS.ROLE_VIEW,
       },
     ],
   },

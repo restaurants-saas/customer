@@ -28,6 +28,7 @@ import { Badge } from "@/components/ui/badge";
 import { LoadingSkeleton } from "@/components/common/loading-skeleton";
 import { useRestaurant, useUpdateRestaurant } from "@/features/restaurant/hooks";
 import { usePermissions } from "@/features/auth/hooks";
+import { PERMISSIONS } from "@/lib/constants";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 const preferencesSchema = z.object({
@@ -39,7 +40,8 @@ type PreferencesValues = z.infer<typeof preferencesSchema>;
 export default function SettingsPage() {
   const { data: restaurant, isLoading } = useRestaurant();
   const updateMutation = useUpdateRestaurant();
-  const { isOwner } = usePermissions();
+  const { has } = usePermissions();
+  const canManage = has(PERMISSIONS.RESTAURANT_MANAGE);
 
   const form = useForm<PreferencesValues>({
     resolver: zodResolver(preferencesSchema),
@@ -66,7 +68,7 @@ export default function SettingsPage() {
       <PageHeader
         title="Settings"
         description="Restaurant-wide preferences and localization."
-        actions={!isOwner ? <Badge variant="muted">View only</Badge> : undefined}
+        actions={!canManage ? <Badge variant="muted">View only</Badge> : undefined}
       />
 
       <Card>
@@ -92,7 +94,7 @@ export default function SettingsPage() {
                         <FormControl>
                           <Input
                             placeholder="USD"
-                            disabled={!isOwner}
+                            disabled={!canManage}
                             {...field}
                             value={field.value ?? ""}
                           />
@@ -111,7 +113,7 @@ export default function SettingsPage() {
                         <FormControl>
                           <Input
                             placeholder="Asia/Yangon"
-                            disabled={!isOwner}
+                            disabled={!canManage}
                             {...field}
                             value={field.value ?? ""}
                           />
@@ -121,7 +123,7 @@ export default function SettingsPage() {
                     )}
                   />
                 </div>
-                {isOwner ? (
+                {canManage ? (
                   <div className="flex justify-end">
                     <Button
                       type="submit"

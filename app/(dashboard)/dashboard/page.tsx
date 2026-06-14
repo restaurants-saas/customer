@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { RoleGate } from "@/features/auth/components/role-gate";
+import { PermissionGate } from "@/features/auth/components/permission-gate";
 import { ViewsAnalyticsCard } from "@/features/analytics/components/views-analytics-card";
 import { useMe } from "@/features/auth/hooks";
 import { useRestaurant } from "@/features/restaurant/hooks";
@@ -29,7 +29,7 @@ import { useCategories } from "@/features/categories/hooks";
 import { useMenuItems } from "@/features/menu-items/hooks";
 import { useTables } from "@/features/tables/hooks";
 import { useUsers } from "@/features/users/hooks";
-import { MANAGER_ROLES } from "@/lib/constants";
+import { PERMISSIONS } from "@/lib/constants";
 import { env } from "@/lib/env";
 
 function StatCard({
@@ -136,8 +136,8 @@ export default function DashboardPage() {
           href="/dashboard/tables"
           loading={loadingTables}
         />
-        <RoleGate
-          allow={["OWNER", "ADMIN"]}
+        <PermissionGate
+          require={PERMISSIONS.STAFF_VIEW}
           fallback={
             <StatCard
               label="QR codes"
@@ -148,12 +148,12 @@ export default function DashboardPage() {
           }
         >
           <StaffStatCard />
-        </RoleGate>
+        </PermissionGate>
       </div>
 
-      <RoleGate allow={MANAGER_ROLES}>
+      <PermissionGate require={PERMISSIONS.RESTAURANT_MANAGE}>
         <ViewsAnalyticsCard />
-      </RoleGate>
+      </PermissionGate>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

@@ -8,7 +8,7 @@ import { queryKeys } from "@/lib/query-keys";
 import { getApiErrorStatus } from "@/lib/api/errors";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { logout as logoutAction, setCredentials } from "@/store/auth-slice";
-import type { CurrentUser, UserRole } from "@/types/models";
+import type { CurrentUser } from "@/types/models";
 
 /** Whether a token is present (client auth state has been bootstrapped). */
 export function useAuthState() {
@@ -57,15 +57,26 @@ export function useLogout() {
   };
 }
 
-/** Convenience role-permission helpers derived from the current user. */
+/**
+ * Permission helpers derived from the current user's resolved permission set.
+ * The Owner short-circuits every check (it holds all permissions). Mirrors the
+ * backend PermissionsGuard so the UI never offers an action the API would 403.
+ */
 export function usePermissions() {
   const { data: user } = useMe();
-  const role = user?.role;
+  const typedUser = user as CurrentUser | undefined;
+  const isOwner = Boolean(typedUser?.isOwner);
+  const permissions = typedUser?.permissions ?? [];
+
+  const has = (permission: string) =>
+    isOwner || permissions.includes(permission);
+
   return {
-    user: user as CurrentUser | undefined,
-    role,
-    isOwner: role === "OWNER",
-    isManager: role === "OWNER" || role === "ADMIN",
-    can: (allowed: UserRole[]) => (role ? allowed.includes(role) : false),
+    user: typedUser,
+    isOwner,
+    permissions,
+    has,
+    hasAny: (...keys: string[]) => keys.some((k) => has(k)),
+    hasAll: (...keys: string[]) => keys.every((k) => has(k)),
   };
 }

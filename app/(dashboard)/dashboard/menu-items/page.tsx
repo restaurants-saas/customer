@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { RoleGate } from "@/features/auth/components/role-gate";
+import { PermissionGate } from "@/features/auth/components/permission-gate";
 import {
   MenuItemForm,
   UNCATEGORIZED,
@@ -42,7 +42,7 @@ import {
 import { useCategories } from "@/features/categories/hooks";
 import { useRestaurant } from "@/features/restaurant/hooks";
 import type { MenuItemPayload } from "@/features/menu-items/api";
-import { MANAGER_ROLES, OWNER_ONLY, DEFAULT_PAGE_SIZE } from "@/lib/constants";
+import { DEFAULT_PAGE_SIZE, PERMISSIONS } from "@/lib/constants";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import { formatPrice, resolveImageUrl, toMinorUnits } from "@/lib/utils";
 import type { MenuItem } from "@/types/models";
@@ -239,7 +239,7 @@ export default function MenuItemsPage() {
       headerClassName: "w-0",
       cell: (row) => (
         <div className="flex justify-end gap-1">
-          <RoleGate allow={MANAGER_ROLES}>
+          <PermissionGate require={PERMISSIONS.MENU_EDIT}>
             <Button
               variant="ghost"
               size="icon"
@@ -248,8 +248,8 @@ export default function MenuItemsPage() {
             >
               <PencilIcon className="size-4" />
             </Button>
-          </RoleGate>
-          <RoleGate allow={OWNER_ONLY}>
+          </PermissionGate>
+          <PermissionGate require={PERMISSIONS.MENU_DELETE}>
             <Button
               variant="ghost"
               size="icon"
@@ -258,7 +258,7 @@ export default function MenuItemsPage() {
             >
               <Trash2Icon className="size-4 text-destructive" />
             </Button>
-          </RoleGate>
+          </PermissionGate>
         </div>
       ),
     },
@@ -270,12 +270,12 @@ export default function MenuItemsPage() {
         title="Menu Items"
         description="Create and manage the dishes diners can browse."
         actions={
-          <RoleGate allow={MANAGER_ROLES}>
+          <PermissionGate require={PERMISSIONS.MENU_CREATE}>
             <Button onClick={openCreate}>
               <PlusIcon className="size-4" />
               New item
             </Button>
-          </RoleGate>
+          </PermissionGate>
         }
       />
 
@@ -340,12 +340,12 @@ export default function MenuItemsPage() {
               ? "Try adjusting or clearing your filters."
               : "Add your first dish to get started.",
           action: (
-            <RoleGate allow={MANAGER_ROLES}>
+            <PermissionGate require={PERMISSIONS.MENU_CREATE}>
               <Button onClick={openCreate}>
                 <PlusIcon className="size-4" />
                 New item
               </Button>
-            </RoleGate>
+            </PermissionGate>
           ),
         }}
       />

@@ -3,7 +3,38 @@
  * Timestamps arrive as ISO strings over JSON.
  */
 
-export type UserRole = "OWNER" | "ADMIN" | "STAFF" | "VIEWER";
+/** A lightweight reference to a role, as embedded in user payloads. */
+export interface RoleRef {
+  id: string;
+  name: string;
+  isSystem: boolean;
+}
+
+/** A single fine-grained permission from the catalog. */
+export interface Permission {
+  id: string;
+  key: string;
+  resource: string;
+  action: string;
+  label: string | null;
+}
+
+/** Permission catalog grouped by resource (for the role-builder UI). */
+export interface PermissionGroup {
+  resource: string;
+  permissions: Permission[];
+}
+
+/** A restaurant role as returned by the `/roles` endpoints. */
+export interface Role {
+  id: string;
+  name: string;
+  isSystem: boolean;
+  createdAt: string;
+  updatedAt: string;
+  permissionKeys: string[];
+  userCount: number;
+}
 
 export interface Restaurant {
   id: string;
@@ -24,8 +55,12 @@ export interface CurrentUser {
   id: string;
   name: string;
   phone: string;
-  role: UserRole;
   restaurantId: string;
+  role: RoleRef | null;
+  /** True when the user holds the restaurant's system Owner role. */
+  isOwner: boolean;
+  /** Resolved permission keys for the user's role. */
+  permissions: string[];
 }
 
 /** Staff user as returned by the `/users` endpoints (never includes password). */
@@ -33,7 +68,7 @@ export interface StaffUser {
   id: string;
   name: string;
   phone: string;
-  role: UserRole;
+  role: RoleRef | null;
   createdAt?: string;
 }
 

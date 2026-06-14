@@ -1,12 +1,12 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from "@/lib/api/client";
 import type { Paginated, PaginationParams } from "@/types/api";
-import type { StaffUser, UserRole } from "@/types/models";
+import type { StaffUser } from "@/types/models";
 
 export interface CreateUserPayload {
   name: string;
   phone: string;
   password: string;
-  role: UserRole;
+  roleId: string;
 }
 
 export type UpdateUserPayload = Partial<CreateUserPayload>;

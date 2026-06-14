@@ -28,7 +28,7 @@ import {
   type CreateUserValues,
   type UpdateUserValues,
 } from "@/features/users/schema";
-import { ROLE_LABELS, USER_ROLES } from "@/lib/constants";
+import { useRoles } from "@/features/roles/hooks";
 import type { StaffUser } from "@/types/models";
 
 interface UserFormProps {
@@ -47,13 +47,17 @@ export function UserForm({
   isPending,
 }: UserFormProps) {
   const isEdit = mode === "edit";
+  // Only custom (non-system) roles are assignable; the Owner role is reserved.
+  const { data: rolesData } = useRoles();
+  const assignableRoles = (rolesData?.items ?? []).filter((r) => !r.isSystem);
+
   const form = useForm<CreateUserValues | UpdateUserValues>({
     resolver: zodResolver(isEdit ? updateUserSchema : createUserSchema),
     defaultValues: {
       name: defaultValues?.name ?? "",
       phone: defaultValues?.phone ?? "",
       password: "",
-      role: defaultValues?.role ?? "STAFF",
+      roleId: defaultValues?.role?.id ?? "",
     },
   });
 
@@ -114,7 +118,7 @@ export function UserForm({
         />
         <FormField
           control={form.control}
-          name="role"
+          name="roleId"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Role</FormLabel>
@@ -125,16 +129,16 @@ export function UserForm({
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {USER_ROLES.map((role) => (
-                    <SelectItem key={role} value={role}>
-                      {ROLE_LABELS[role]}
+                  {assignableRoles.map((role) => (
+                    <SelectItem key={role.id} value={role.id}>
+                      {role.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <FormDescription>
-                Owners manage everything; Admins manage the menu; Staff/Viewers
-                have limited access.
+                Roles are defined under Roles &amp; Permissions. The Owner role
+                can&apos;t be assigned here.
               </FormDescription>
               <FormMessage />
             </FormItem>

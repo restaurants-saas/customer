@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { useLogout, useMe } from "@/features/auth/hooks";
-import { ROLE_LABELS } from "@/lib/constants";
 import { initials } from "@/lib/utils";
 
 export function UserMenu() {
@@ -35,7 +34,7 @@ export function UserMenu() {
           </span>
           {user?.role ? (
             <Badge variant="muted" className="mt-1 w-fit">
-              {ROLE_LABELS[user.role]}
+              {user.role.name}
             </Badge>
           ) : null}
         </DropdownMenuLabel>

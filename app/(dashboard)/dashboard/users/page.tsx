@@ -11,7 +11,7 @@ import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { RoleGate } from "@/features/auth/components/role-gate";
+import { PermissionGate } from "@/features/auth/components/permission-gate";
 import { UserForm } from "@/features/users/components/user-form";
 import {
   useCreateUser,
@@ -24,21 +24,14 @@ import type {
   CreateUserValues,
   UpdateUserValues,
 } from "@/features/users/schema";
-import { DEFAULT_PAGE_SIZE, ROLE_LABELS } from "@/lib/constants";
+import { DEFAULT_PAGE_SIZE, PERMISSIONS } from "@/lib/constants";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import { formatDate } from "@/lib/utils";
-import type { StaffUser, UserRole } from "@/types/models";
-
-const ROLE_VARIANT: Record<UserRole, "default" | "secondary" | "muted" | "outline"> =
-  {
-    OWNER: "default",
-    ADMIN: "secondary",
-    STAFF: "muted",
-    VIEWER: "outline",
-  };
+import type { StaffUser } from "@/types/models";
 
 export default function UsersPage() {
-  const { isManager, isOwner, user: me } = usePermissions();
+  const { has, isOwner, user: me } = usePermissions();
+  const canViewStaff = has(PERMISSIONS.STAFF_VIEW);
   const [page, setPage] = useState(1);
   const { data, isLoading } = useUsers({ page, limit: DEFAULT_PAGE_SIZE });
 
@@ -50,14 +43,14 @@ export default function UsersPage() {
   const [editing, setEditing] = useState<StaffUser | null>(null);
   const [deleting, setDeleting] = useState<StaffUser | null>(null);
 
-  if (!isManager) {
+  if (!canViewStaff) {
     return (
       <div className="space-y-6">
         <PageHeader title="Staff Users" />
         <EmptyState
           icon={LockIcon}
           title="No access"
-          description="Only owners and admins can manage staff users."
+          description="You don't have permission to manage staff users."
         />
       </div>
     );
@@ -116,9 +109,14 @@ export default function UsersPage() {
     {
       id: "role",
       header: "Role",
-      cell: (row) => (
-        <Badge variant={ROLE_VARIANT[row.role]}>{ROLE_LABELS[row.role]}</Badge>
-      ),
+      cell: (row) =>
+        row.role ? (
+          <Badge variant={row.role.isSystem ? "default" : "muted"}>
+            {row.role.name}
+          </Badge>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        ),
     },
     {
       id: "createdAt",
@@ -131,8 +129,8 @@ export default function UsersPage() {
       header: <span className="sr-only">Actions</span>,
       headerClassName: "w-0",
       cell: (row) => (
-        <RoleGate allow={["OWNER"]}>
-          <div className="flex justify-end gap-1">
+        <div className="flex justify-end gap-1">
+          <PermissionGate require={PERMISSIONS.STAFF_EDIT}>
             <Button
               variant="ghost"
               size="icon"
@@ -141,6 +139,8 @@ export default function UsersPage() {
             >
               <PencilIcon className="size-4" />
             </Button>
+          </PermissionGate>
+          <PermissionGate require={PERMISSIONS.STAFF_DELETE}>
             <Button
               variant="ghost"
               size="icon"
@@ -150,8 +150,8 @@ export default function UsersPage() {
             >
               <Trash2Icon className="size-4 text-destructive" />
             </Button>
-          </div>
-        </RoleGate>
+          </PermissionGate>
+        </div>
       ),
     },
   ];
@@ -162,12 +162,12 @@ export default function UsersPage() {
         title="Staff Users"
         description="Manage who can access your restaurant dashboard."
         actions={
-          <RoleGate allow={["OWNER"]}>
+          <PermissionGate require={PERMISSIONS.STAFF_CREATE}>
             <Button onClick={openCreate}>
               <PlusIcon className="size-4" />
               New user
             </Button>
-          </RoleGate>
+          </PermissionGate>
         }
       />
 
