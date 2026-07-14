@@ -20,7 +20,7 @@ export function PublicItemView({
   const { data: item, isLoading, isError } = usePublicItem(slug, itemSlug);
 
   return (
-    <div className="min-h-dvh bg-muted/30">
+    <div className="min-h-dvh bg-background">
       <div className="mx-auto max-w-2xl px-4 py-6">
         <Button variant="ghost" size="sm" asChild className="mb-4">
           <Link href={`/menu/${slug}`}>
@@ -51,7 +51,9 @@ export function PublicItemView({
           <article className="space-y-4">
             <ItemCover name={item.name} url={resolveImageUrl(item.images.find((i) => i.isPrimary)?.url ?? item.images[0]?.url)} />
             <div className="flex items-start justify-between gap-3">
-              <h1 className="text-2xl font-semibold tracking-tight">{item.name}</h1>
+              <h1 className="font-serif text-3xl font-semibold tracking-tight">
+                {item.name}
+              </h1>
               <span className="shrink-0 text-xl font-semibold text-primary">
                 {formatPrice(item.price, item.currency)}
               </span>

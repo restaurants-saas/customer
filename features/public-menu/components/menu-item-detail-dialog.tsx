@@ -28,7 +28,7 @@ export function MenuItemDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="menu-surface sm:max-w-lg">
         {item ? (
           <>
             <div className="relative -mx-6 -mt-6 aspect-video overflow-hidden rounded-t-lg bg-muted">
@@ -50,7 +50,9 @@ export function MenuItemDetailDialog({
 
             <DialogHeader>
               <div className="flex items-start justify-between gap-3">
-                <DialogTitle className="text-xl">{item.name}</DialogTitle>
+                <DialogTitle className="font-serif text-2xl">
+                  {item.name}
+                </DialogTitle>
                 <span className="shrink-0 text-lg font-semibold text-primary">
                   {formatPrice(item.price, item.currency)}
                 </span>

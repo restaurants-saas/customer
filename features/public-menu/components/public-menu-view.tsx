@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
-import { MapPinIcon, PhoneIcon, SearchXIcon, UtensilsCrossedIcon } from "lucide-react";
+import { SearchXIcon, UtensilsCrossedIcon } from "lucide-react";
 import { SearchInput } from "@/components/common/search-input";
 import { EmptyState } from "@/components/common/empty-state";
 import { CardGridSkeleton } from "@/components/common/loading-skeleton";
-import { Badge } from "@/components/ui/badge";
-import { cn, resolveImageUrl } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { MenuItemCard } from "@/features/public-menu/components/menu-item-card";
 import { MenuItemDetailDialog } from "@/features/public-menu/components/menu-item-detail-dialog";
+import { MenuHeader } from "@/features/public-menu/components/menu-header";
+import { MenuFooter } from "@/features/public-menu/components/menu-footer";
 import {
   usePublicItems,
   usePublicMenu,
@@ -51,11 +51,22 @@ export function PublicMenuView({ slug }: { slug: string }) {
     },
   );
 
-  const categories = menu?.categories ?? [];
+  // Sort categories explicitly by sortOrder (ascending) rather than trusting the
+  // transported array order, so the public menu order is guaranteed regardless of
+  // backend/cache quirks. `name` is a stable tie-breaker for equal sortOrder.
+  const orderedCategories = useMemo(
+    () =>
+      [...(menu?.categories ?? [])].sort(
+        (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
+      ),
+    [menu],
+  );
+
+  const categories = orderedCategories;
 
   const sections = useMemo(() => {
     if (!menu) return [];
-    const cats = menu.categories
+    const cats = orderedCategories
       .filter((c) => c.menuItems.length > 0)
       .map((c) => ({ id: c.id, name: c.name, items: c.menuItems }));
     if (menu.uncategorizedItems.length > 0) {
@@ -66,7 +77,7 @@ export function PublicMenuView({ slug }: { slug: string }) {
       });
     }
     return cats;
-  }, [menu]);
+  }, [menu, orderedCategories]);
 
   function openItem(item: MenuItem) {
     setSelected(item);
@@ -90,75 +101,28 @@ export function PublicMenuView({ slug }: { slug: string }) {
     );
   }
 
-  const logoUrl = resolveImageUrl(menu?.restaurant.logo);
-
   return (
-    <div className="min-h-dvh bg-muted/30 pb-16">
-      {/* Restaurant header */}
-      <header className="border-b bg-background">
-        <div className="mx-auto max-w-3xl px-4 py-6">
-          <div className="flex items-center gap-4">
-            <div className="relative size-16 shrink-0 overflow-hidden rounded-xl border bg-muted">
-              {logoUrl ? (
-                <Image
-                  src={logoUrl}
-                  alt={menu?.restaurant.name ?? ""}
-                  fill
-                  sizes="64px"
-                  className="object-cover"
-                  unoptimized
-                />
-              ) : (
-                <div className="flex size-full items-center justify-center text-muted-foreground">
-                  <UtensilsCrossedIcon className="size-6" />
-                </div>
-              )}
-            </div>
-            <div className="min-w-0">
-              {isLoading ? (
-                <div className="h-7 w-40 animate-pulse rounded bg-muted" />
-              ) : (
-                <h1 className="truncate text-2xl font-semibold tracking-tight">
-                  {menu?.restaurant.name}
-                </h1>
-              )}
-              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                {menu?.restaurant.address ? (
-                  <span className="flex items-center gap-1">
-                    <MapPinIcon className="size-3.5" />
-                    {menu.restaurant.address}
-                  </span>
-                ) : null}
-                {menu?.restaurant.phone ? (
-                  <span className="flex items-center gap-1">
-                    <PhoneIcon className="size-3.5" />
-                    {menu.restaurant.phone}
-                  </span>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="flex min-h-dvh flex-col">
+      <MenuHeader restaurant={menu?.restaurant} isLoading={isLoading} />
 
-      {/* Sticky search + category filters */}
+      {/* Sticky search + category tabs */}
       <div className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto max-w-3xl space-y-3 px-4 py-3">
+        <div className="mx-auto max-w-5xl space-y-3 px-4 py-3">
           <SearchInput
             value={search}
             onChange={setSearch}
-            placeholder="Search the menu…"
+            placeholder="Search for dishes…"
             className="max-w-none"
           />
           {categories.length > 0 ? (
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              <CategoryChip
+            <div className="-mb-px flex gap-6 overflow-x-auto">
+              <CategoryTab
                 label="All"
                 active={activeCategory === "all"}
                 onClick={() => setActiveCategory("all")}
               />
               {categories.map((c) => (
-                <CategoryChip
+                <CategoryTab
                   key={c.id}
                   label={c.name}
                   active={activeCategory === c.id}
@@ -171,7 +135,7 @@ export function PublicMenuView({ slug }: { slug: string }) {
       </div>
 
       {/* Body */}
-      <main className="mx-auto max-w-3xl px-4 py-6">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
         {isLoading ? (
           <CardGridSkeleton count={6} />
         ) : isFiltering ? (
@@ -187,14 +151,22 @@ export function PublicMenuView({ slug }: { slug: string }) {
             description="This restaurant hasn't published any items yet."
           />
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-12">
             {sections.map((section) => (
               <section key={section.id} className="scroll-mt-32">
-                <div className="mb-3 flex items-center gap-2">
-                  <h2 className="text-lg font-semibold">{section.name}</h2>
-                  <Badge variant="muted">{section.items.length}</Badge>
+                <div className="mb-5 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <span className="h-7 w-1.5 rounded-full bg-primary" />
+                    <h2 className="font-serif text-2xl font-semibold tracking-tight">
+                      {section.name}
+                    </h2>
+                  </div>
+                  <span className="shrink-0 text-sm text-muted-foreground">
+                    {section.items.length}{" "}
+                    {section.items.length === 1 ? "item" : "items"}
+                  </span>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {section.items.map((item) => (
                     <MenuItemCard
                       key={item.id}
@@ -208,6 +180,8 @@ export function PublicMenuView({ slug }: { slug: string }) {
           </div>
         )}
       </main>
+
+      <MenuFooter restaurantName={menu?.restaurant.name} />
 
       <MenuItemDetailDialog
         item={selected}
@@ -238,7 +212,7 @@ function FilteredList({
     );
   }
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => (
         <MenuItemCard key={item.id} item={item} onClick={() => onSelect(item)} />
       ))}
@@ -246,7 +220,7 @@ function FilteredList({
   );
 }
 
-function CategoryChip({
+function CategoryTab({
   label,
   active,
   onClick,
@@ -260,10 +234,10 @@ function CategoryChip({
       type="button"
       onClick={onClick}
       className={cn(
-        "shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
+        "shrink-0 whitespace-nowrap border-b-2 px-1 py-2 text-sm font-medium transition-colors",
         active
-          ? "border-primary bg-primary text-primary-foreground"
-          : "bg-background hover:bg-accent",
+          ? "border-primary text-primary"
+          : "border-transparent text-muted-foreground hover:text-foreground",
       )}
     >
       {label}
