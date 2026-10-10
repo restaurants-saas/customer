@@ -3,7 +3,7 @@
  * Only `NEXT_PUBLIC_*` vars are referenced so this module is safe on the client.
  */
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://192.168.1.8:3000/api";
 const BACKEND_ORIGIN =
   process.env.NEXT_PUBLIC_BACKEND_ORIGIN ??
   // Fall back to the API URL with the trailing /api stripped.

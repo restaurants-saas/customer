@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { CardGridSkeleton } from "@/components/common/loading-skeleton";
 import { cn } from "@/lib/utils";
 import { MenuItemCard } from "@/features/public-menu/components/menu-item-card";
+import { MenuItemRow } from "@/features/public-menu/components/menu-item-row";
 import { MenuItemDetailDialog } from "@/features/public-menu/components/menu-item-detail-dialog";
 import { MenuHeader } from "@/features/public-menu/components/menu-header";
 import { MenuFooter } from "@/features/public-menu/components/menu-footer";
@@ -151,13 +152,13 @@ export function PublicMenuView({ slug }: { slug: string }) {
             description="This restaurant hasn't published any items yet."
           />
         ) : (
-          <div className="space-y-12">
+          <div className="space-y-8 sm:space-y-12">
             {sections.map((section) => (
               <section key={section.id} className="scroll-mt-32">
-                <div className="mb-5 flex items-center justify-between gap-2">
+                <div className="mb-3 flex items-center justify-between gap-2 sm:mb-5">
                   <div className="flex items-center gap-3">
-                    <span className="h-7 w-1.5 rounded-full bg-primary" />
-                    <h2 className="font-serif text-2xl font-semibold tracking-tight">
+                    <span className="hidden h-7 w-1.5 rounded-full bg-primary sm:block" />
+                    <h2 className="font-serif text-xl font-semibold tracking-tight sm:text-2xl">
                       {section.name}
                     </h2>
                   </div>
@@ -166,15 +167,7 @@ export function PublicMenuView({ slug }: { slug: string }) {
                     {section.items.length === 1 ? "item" : "items"}
                   </span>
                 </div>
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {section.items.map((item) => (
-                    <MenuItemCard
-                      key={item.id}
-                      item={item}
-                      onClick={() => openItem(item)}
-                    />
-                  ))}
-                </div>
+                <MenuItemList items={section.items} onSelect={openItem} />
               </section>
             ))}
           </div>
@@ -211,12 +204,41 @@ function FilteredList({
       />
     );
   }
+  return <MenuItemList items={items} onSelect={onSelect} />;
+}
+
+/**
+ * Compact divided list on mobile, card grid from `sm:` up. Swapped with CSS
+ * breakpoints (not a JS media query) so server and client markup match.
+ */
+function MenuItemList({
+  items,
+  onSelect,
+}: {
+  items: MenuItem[];
+  onSelect: (item: MenuItem) => void;
+}) {
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((item) => (
-        <MenuItemCard key={item.id} item={item} onClick={() => onSelect(item)} />
-      ))}
-    </div>
+    <>
+      <div className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm sm:hidden">
+        {items.map((item) => (
+          <MenuItemRow
+            key={item.id}
+            item={item}
+            onClick={() => onSelect(item)}
+          />
+        ))}
+      </div>
+      <div className="hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item) => (
+          <MenuItemCard
+            key={item.id}
+            item={item}
+            onClick={() => onSelect(item)}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 

@@ -23,7 +23,12 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/common/empty-state";
 import { DataTable, type Column } from "@/components/common/data-table";
-import { useMainQr, useDownloadMainQr, useDownloadTableQr } from "@/features/qr-codes/hooks";
+import {
+  useMainQr,
+  useDownloadMainQr,
+  useDownloadTableQr,
+  useQrPoster,
+} from "@/features/qr-codes/hooks";
 import { useTables } from "@/features/tables/hooks";
 import { useRestaurant } from "@/features/restaurant/hooks";
 import { usePermissions } from "@/features/auth/hooks";
@@ -39,6 +44,8 @@ export default function QrCodesPage() {
   const downloadMain = useDownloadMainQr();
   const downloadTable = useDownloadTableQr();
   const { data: tables = [], isLoading: loadingTables } = useTables();
+  const restaurantName = restaurant?.name;
+  const posterUrl = useQrPoster(mainQr?.qrDataUrl, restaurantName);
 
   if (!canManageQr) {
     return (
@@ -102,6 +109,7 @@ export default function QrCodesPage() {
             variant="ghost"
             size="icon"
             aria-label="Download table QR"
+            disabled={restaurantName === undefined}
             onClick={() =>
               downloadTable.mutate(
                 { tableId: row.id, tableName: row.name },
@@ -147,15 +155,19 @@ export default function QrCodesPage() {
             />
           ) : (
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-              <div className="relative size-44 shrink-0 overflow-hidden rounded-lg border bg-white p-2">
-                <Image
-                  src={mainQr.qrDataUrl}
-                  alt="Main menu QR code"
-                  fill
-                  sizes="176px"
-                  className="object-contain p-2"
-                  unoptimized
-                />
+              <div className="w-56 shrink-0 overflow-hidden rounded-lg border bg-white">
+                {posterUrl ? (
+                  <Image
+                    src={posterUrl}
+                    alt="Main menu QR code"
+                    width={900}
+                    height={1000}
+                    className="h-auto w-full"
+                    unoptimized
+                  />
+                ) : (
+                  <Skeleton className="aspect-9/10 w-full rounded-none" />
+                )}
               </div>
               <div className="min-w-0 space-y-3">
                 <div className="space-y-1">
@@ -171,7 +183,7 @@ export default function QrCodesPage() {
                         onError: (e) => toast.error(getApiErrorMessage(e)),
                       })
                     }
-                    disabled={downloadMain.isPending}
+                    disabled={downloadMain.isPending || restaurantName === undefined}
                   >
                     {downloadMain.isPending ? (
                       <Loader2Icon className="size-4 animate-spin" />
