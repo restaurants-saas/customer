@@ -4,10 +4,16 @@ import type {
   Category,
   MenuItem,
   PublicMenu,
+  PublicRestaurant,
   PublicTableLookup,
 } from "@/types/models";
 
 /** All public endpoints are unauthenticated and addressed by restaurant slug. */
+
+export async function getPublicRestaurants() {
+  const res = await apiGet<ItemList<PublicRestaurant>>("/public/restaurants");
+  return res.items;
+}
 
 export function getPublicMenu(slug: string) {
   return apiGet<PublicMenu>(`/public/${slug}/menu`);

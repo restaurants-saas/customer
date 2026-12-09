@@ -138,6 +138,15 @@ export interface MainQrCode {
   qrDataUrl: string;
 }
 
+/** `GET /public/restaurants` item payload. */
+export interface PublicRestaurant {
+  id: string;
+  name: string;
+  slug: string;
+  logo: string | null;
+  address: string | null;
+}
+
 /** `GET /public/:slug/menu` payload. */
 export interface PublicMenuCategory extends Category {
   menuItems: MenuItem[];

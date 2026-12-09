@@ -59,6 +59,29 @@ export function formatDate(value?: string | Date | null): string {
   }).format(d);
 }
 
+/**
+ * Format a restaurant address as a single sentence, defaulting to `"Yangon"`
+ * when the address is missing or blank.
+ */
+export function formatRestaurantAddress(address?: string | null): string {
+  const collapsed = address?.replace(/\s+/g, " ").trim();
+  if (!collapsed) return "Yangon";
+
+  const sentenceEnd = /([.!?](?=\s|$)|။)/g;
+  for (const match of collapsed.matchAll(sentenceEnd)) {
+    const end = (match.index ?? 0) + match[0].length;
+    const beforeMatch = collapsed.slice(0, match.index ?? 0);
+    if (
+      match[0] === "." &&
+      /\b(?:No|St|Rd|Ave|Blvd|Dr|Apt|Fl|Rm)$/i.test(beforeMatch)
+    ) {
+      continue;
+    }
+    return collapsed.slice(0, end).trim();
+  }
+  return collapsed;
+}
+
 /** Build initials from a name for avatar fallbacks. */
 export function initials(name?: string | null): string {
   if (!name) return "?";

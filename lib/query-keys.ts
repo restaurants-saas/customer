@@ -65,6 +65,7 @@ export const queryKeys = {
   },
 
   publicMenu: {
+    restaurants: () => ["public", "restaurants"] as const,
     menu: (slug: string) => ["public", slug, "menu"] as const,
     categories: (slug: string) => ["public", slug, "categories"] as const,
     items: (slug: string, params: { categoryId?: string; search?: string }) =>

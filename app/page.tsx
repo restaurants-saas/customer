@@ -15,6 +15,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  LiveMenuHeroButton,
+  RestaurantShowcase,
+} from "@/features/public-menu/components/restaurant-showcase";
 
 const FEATURES: { icon: LucideIcon; title: string; description: string }[] = [
   {
@@ -52,36 +56,6 @@ const FEATURES: { icon: LucideIcon; title: string; description: string }[] = [
     title: "Per-table tracking",
     description:
       "Each table gets a unique code you can regenerate any time you reprint.",
-  },
-];
-
-const SHOWCASE: {
-  name: string;
-  slug: string;
-  cuisine: string;
-  rating: number;
-  accent: string;
-}[] = [
-  {
-    name: "The Olive Branch",
-    slug: "the-olive-branch",
-    cuisine: "Mediterranean",
-    rating: 4.8,
-    accent: "from-orange-500/20 to-amber-500/10",
-  },
-  {
-    name: "Sakura Ramen House",
-    slug: "sakura-ramen-house",
-    cuisine: "Japanese",
-    rating: 4.9,
-    accent: "from-rose-500/20 to-pink-500/10",
-  },
-  {
-    name: "Casa Verde",
-    slug: "casa-verde",
-    cuisine: "Mexican",
-    rating: 4.7,
-    accent: "from-emerald-500/20 to-lime-500/10",
   },
 ];
 
@@ -149,9 +123,7 @@ export default function HomePage() {
                     <ArrowRightIcon className="size-4" />
                   </Link>
                 </Button>
-                <Button size="lg" variant="outline" asChild>
-                  <Link href="/menu/the-olive-branch">View a live menu</Link>
-                </Button>
+                <LiveMenuHeroButton />
               </div>
             </div>
 
@@ -207,32 +179,8 @@ export default function HomePage() {
                 Join thousands of venues serving up digital menus.
               </p>
             </div>
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {SHOWCASE.map((r) => (
-                <Link key={r.slug} href={`/menu/${r.slug}`} className="group">
-                  <Card className="overflow-hidden pt-0 transition-shadow group-hover:shadow-md">
-                    <div
-                      className={`flex aspect-video items-center justify-center bg-linear-to-br ${r.accent}`}
-                    >
-                      <UtensilsCrossedIcon className="size-10 text-foreground/40" />
-                    </div>
-                    <CardContent className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <h3 className="font-semibold">{r.name}</h3>
-                        <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                          <StarIcon className="size-3.5 fill-amber-400 text-amber-400" />
-                          {r.rating}
-                        </span>
-                      </div>
-                      <p className="text-sm text-muted-foreground">{r.cuisine}</p>
-                      <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
-                        View menu
-                        <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </span>
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
+            <div className="mt-12">
+              <RestaurantShowcase />
             </div>
           </div>
         </section>

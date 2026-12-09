@@ -6,9 +6,17 @@ import {
   getPublicItem,
   getPublicItems,
   getPublicMenu,
+  getPublicRestaurants,
   getPublicTable,
 } from "@/features/public-menu/api";
 import { queryKeys } from "@/lib/query-keys";
+
+export function usePublicRestaurants() {
+  return useQuery({
+    queryKey: queryKeys.publicMenu.restaurants(),
+    queryFn: getPublicRestaurants,
+  });
+}
 
 export function usePublicMenu(slug: string) {
   return useQuery({
