@@ -70,7 +70,7 @@ export function MenuItemForm({
     resolver: zodResolver(menuItemSchema),
     defaultValues: {
       name: item?.name ?? "",
-      price: item ? toMajorUnits(item.price) : 0,
+      price: item ? toMajorUnits(item.price) : undefined,
       categoryId: item?.categoryId ?? UNCATEGORIZED,
       description: item?.description ?? "",
       currency: item?.currency ?? defaultCurrency ?? "",
