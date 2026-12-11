@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2Icon } from "lucide-react";
@@ -20,10 +21,11 @@ import { categorySchema, type CategoryFormValues } from "@/features/categories/s
 
 interface CategoryFormProps {
   defaultValues?: Partial<CategoryFormValues>;
-  onSubmit: (values: CategoryFormValues) => void;
+  onSubmit: (values: CategoryFormValues, keepOpen: boolean) => Promise<boolean>;
   onCancel: () => void;
   isPending?: boolean;
   submitLabel?: string;
+  showCreateAgain?: boolean;
 }
 
 export function CategoryForm({
@@ -32,7 +34,12 @@ export function CategoryForm({
   onCancel,
   isPending,
   submitLabel = "Save",
+  showCreateAgain = false,
 }: CategoryFormProps) {
+  const [submitAction, setSubmitAction] = useState<"submit" | "recreate" | null>(
+    null,
+  );
+
   const form = useForm<CategoryFormValues>({
     resolver: zodResolver(categorySchema),
     defaultValues: {
@@ -41,9 +48,25 @@ export function CategoryForm({
     },
   });
 
+  async function submitWithMode(values: CategoryFormValues, keepOpen: boolean) {
+    setSubmitAction(keepOpen ? "recreate" : "submit");
+    try {
+      const success = await onSubmit(values, keepOpen);
+      if (success && keepOpen) {
+        form.reset({ name: "", sortOrder: 0 });
+        form.setFocus("name");
+      }
+    } finally {
+      setSubmitAction(null);
+    }
+  }
+
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form
+        onSubmit={form.handleSubmit((values) => submitWithMode(values, false))}
+        className="space-y-4"
+      >
         <FormField
           control={form.control}
           name="name"
@@ -90,8 +113,25 @@ export function CategoryForm({
           >
             Cancel
           </Button>
+          {showCreateAgain ? (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={isPending}
+              onClick={() =>
+                void form.handleSubmit((values) => submitWithMode(values, true))()
+              }
+            >
+              {isPending && submitAction === "recreate" ? (
+                <Loader2Icon className="size-4 animate-spin" />
+              ) : null}
+              Create and re-create
+            </Button>
+          ) : null}
           <Button type="submit" disabled={isPending}>
-            {isPending ? <Loader2Icon className="size-4 animate-spin" /> : null}
+            {isPending && submitAction !== "recreate" ? (
+              <Loader2Icon className="size-4 animate-spin" />
+            ) : null}
             {submitLabel}
           </Button>
         </DialogFooter>

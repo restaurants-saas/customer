@@ -141,7 +141,10 @@ export default function MenuItemsPage() {
     }
   }
 
-  async function handleSubmit({ values, files }: MenuItemSubmit) {
+  async function handleSubmit(
+    { values, files }: MenuItemSubmit,
+    keepOpen: boolean,
+  ): Promise<boolean> {
     setSaving(true);
     try {
       const payload = buildPayload(values);
@@ -154,10 +157,14 @@ export default function MenuItemsPage() {
         if (files.length) await uploadFiles(created.id, files);
         toast.success("Menu item created");
       }
-      setFormOpen(false);
-      setEditingId(null);
+      if (!keepOpen) {
+        setFormOpen(false);
+        setEditingId(null);
+      }
+      return true;
     } catch (error) {
       toast.error(getApiErrorMessage(error));
+      return false;
     } finally {
       setSaving(false);
     }

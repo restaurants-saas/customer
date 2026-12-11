@@ -45,7 +45,7 @@ interface MenuItemFormProps {
   categories: Category[];
   item?: MenuItem;
   defaultCurrency?: string | null;
-  onSubmit: (data: MenuItemSubmit) => void;
+  onSubmit: (data: MenuItemSubmit, keepOpen: boolean) => Promise<boolean>;
   onCancel: () => void;
   isPending?: boolean;
   /** Edit mode: delete an already-uploaded image. */
@@ -65,6 +65,9 @@ export function MenuItemForm({
   deletingImageId,
 }: MenuItemFormProps) {
   const [files, setFiles] = useState<File[]>([]);
+  const [submitAction, setSubmitAction] = useState<"submit" | "recreate" | null>(
+    null,
+  );
 
   const form = useForm<MenuItemFormValues>({
     resolver: zodResolver(menuItemSchema),
@@ -81,8 +84,26 @@ export function MenuItemForm({
 
   const existingImages: MenuItemImage[] = item?.images ?? [];
 
-  function handleSubmit(values: MenuItemFormValues) {
-    onSubmit({ values, files });
+  async function submitWithMode(values: MenuItemFormValues, keepOpen: boolean) {
+    setSubmitAction(keepOpen ? "recreate" : "submit");
+    try {
+      const success = await onSubmit({ values, files }, keepOpen);
+      if (success && keepOpen && mode === "create") {
+        form.reset({
+          name: "",
+          price: undefined,
+          categoryId: UNCATEGORIZED,
+          description: "",
+          currency: defaultCurrency ?? "",
+          isEnabled: true,
+          isVisible: true,
+        });
+        setFiles([]);
+        form.setFocus("name");
+      }
+    } finally {
+      setSubmitAction(null);
+    }
   }
 
   function addFiles(list: FileList | null) {
@@ -92,7 +113,10 @@ export function MenuItemForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+      <form
+        onSubmit={form.handleSubmit((values) => submitWithMode(values, false))}
+        className="space-y-4"
+      >
         <FormField
           control={form.control}
           name="name"
@@ -317,8 +341,25 @@ export function MenuItemForm({
           >
             Cancel
           </Button>
+          {mode === "create" ? (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={isPending}
+              onClick={() =>
+                void form.handleSubmit((values) => submitWithMode(values, true))()
+              }
+            >
+              {isPending && submitAction === "recreate" ? (
+                <Loader2Icon className="size-4 animate-spin" />
+              ) : null}
+              Create and re-create
+            </Button>
+          ) : null}
           <Button type="submit" disabled={isPending}>
-            {isPending ? <Loader2Icon className="size-4 animate-spin" /> : null}
+            {isPending && submitAction !== "recreate" ? (
+              <Loader2Icon className="size-4 animate-spin" />
+            ) : null}
             {mode === "edit" ? "Save changes" : "Create item"}
           </Button>
         </DialogFooter>

@@ -43,7 +43,10 @@ export default function CategoriesPage() {
     setFormOpen(true);
   }
 
-  async function handleSubmit(values: CategoryFormValues) {
+  async function handleSubmit(
+    values: CategoryFormValues,
+    keepOpen: boolean,
+  ): Promise<boolean> {
     try {
       if (editing) {
         await updateMutation.mutateAsync({ id: editing.id, payload: values });
@@ -52,10 +55,14 @@ export default function CategoriesPage() {
         await createMutation.mutateAsync(values);
         toast.success("Category created");
       }
-      setFormOpen(false);
-      setEditing(null);
+      if (!keepOpen) {
+        setFormOpen(false);
+        setEditing(null);
+      }
+      return true;
     } catch (error) {
       toast.error(getApiErrorMessage(error));
+      return false;
     }
   }
 
@@ -176,6 +183,7 @@ export default function CategoriesPage() {
           onCancel={() => setFormOpen(false)}
           isPending={createMutation.isPending || updateMutation.isPending}
           submitLabel={editing ? "Save changes" : "Create"}
+          showCreateAgain={!editing}
         />
       </FormModal>
 
