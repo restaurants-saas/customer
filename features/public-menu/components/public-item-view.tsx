@@ -58,8 +58,14 @@ export function PublicItemView({
                 {formatPrice(item.price, item.currency)}
               </span>
             </div>
-            {item.category ? (
-              <Badge variant="secondary">{item.category.name}</Badge>
+            {item.categories?.length ? (
+              <div className="flex flex-wrap gap-1.5">
+                {item.categories.map((cat) => (
+                  <Badge key={cat.id} variant="secondary">
+                    {cat.name}
+                  </Badge>
+                ))}
+              </div>
             ) : null}
             {item.description ? (
               <p className="leading-relaxed text-muted-foreground">

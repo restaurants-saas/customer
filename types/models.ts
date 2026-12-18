@@ -101,7 +101,6 @@ export interface MenuItemImage {
 export interface MenuItem {
   id: string;
   restaurantId: string;
-  categoryId: string | null;
   name: string;
   slug: string;
   description: string | null;
@@ -115,7 +114,7 @@ export interface MenuItem {
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
-  category?: Category | null;
+  categories: Category[];
   images: MenuItemImage[];
 }
 

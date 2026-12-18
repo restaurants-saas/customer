@@ -28,7 +28,6 @@ import {
 import { PermissionGate } from "@/features/auth/components/permission-gate";
 import {
   MenuItemForm,
-  UNCATEGORIZED,
   type MenuItemSubmit,
 } from "@/features/menu-items/components/menu-item-form";
 import {
@@ -120,10 +119,7 @@ export default function MenuItemsPage() {
     return {
       name: values.name,
       price: toMinorUnits(values.price),
-      categoryId:
-        values.categoryId && values.categoryId !== UNCATEGORIZED
-          ? values.categoryId
-          : undefined,
+      categoryIds: values.categoryIds,
       description: values.description ? values.description : undefined,
       currency: values.currency ? values.currency : undefined,
       isEnabled: values.isEnabled,
@@ -231,11 +227,17 @@ export default function MenuItemsPage() {
       ),
     },
     {
-      id: "category",
-      header: "Category",
+      id: "categories",
+      header: "Categories",
       cell: (row) =>
-        row.category ? (
-          <Badge variant="secondary">{row.category.name}</Badge>
+        row.categories?.length ? (
+          <div className="flex flex-wrap gap-1">
+            {row.categories.map((cat) => (
+              <Badge key={cat.id} variant="secondary">
+                {cat.name}
+              </Badge>
+            ))}
+          </div>
         ) : (
           <span className="text-muted-foreground">—</span>
         ),

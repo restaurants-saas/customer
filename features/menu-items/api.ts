@@ -7,7 +7,7 @@ import type { MenuItemListParams } from "@/lib/query-keys";
 export interface MenuItemPayload {
   name: string;
   price: number;
-  categoryId?: string | null;
+  categoryIds?: string[];
   description?: string | null;
   currency?: string | null;
   isEnabled?: boolean;

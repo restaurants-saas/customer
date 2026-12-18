@@ -9,7 +9,7 @@ export const menuItemSchema = z.object({
   price: z
     .number({ message: "Price is required" })
     .min(0, "Price must be 0 or more"),
-  categoryId: z.string().optional(),
+  categoryIds: z.array(z.string()),
   description: z.string().trim().max(2000).optional().or(z.literal("")),
   currency: z.string().trim().max(8).optional().or(z.literal("")),
   isEnabled: z.boolean(),

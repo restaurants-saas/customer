@@ -57,10 +57,14 @@ export function MenuItemDetailDialog({
                   {formatPrice(item.price, item.currency)}
                 </span>
               </div>
-              {item.category ? (
-                <Badge variant="secondary" className="w-fit">
-                  {item.category.name}
-                </Badge>
+              {item.categories?.length ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {item.categories.map((cat) => (
+                    <Badge key={cat.id} variant="secondary" className="w-fit">
+                      {cat.name}
+                    </Badge>
+                  ))}
+                </div>
               ) : null}
               {item.description ? (
                 <DialogDescription className="pt-2 text-sm leading-relaxed">

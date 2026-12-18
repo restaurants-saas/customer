@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
-import { ImagePlusIcon, Loader2Icon, StarIcon, Trash2Icon, XIcon } from "lucide-react";
+import { CheckIcon, ImagePlusIcon, Loader2Icon, StarIcon, Trash2Icon, XIcon } from "lucide-react";
 import {
   Form,
   FormControl,
@@ -21,18 +21,9 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { cn, resolveImageUrl, toMajorUnits } from "@/lib/utils";
 import { menuItemSchema, type MenuItemFormValues } from "@/features/menu-items/schema";
-import { resolveImageUrl, toMajorUnits } from "@/lib/utils";
 import type { Category, MenuItem, MenuItemImage } from "@/types/models";
-
-const UNCATEGORIZED = "__none__";
 
 export interface MenuItemSubmit {
   values: MenuItemFormValues;
@@ -74,7 +65,7 @@ export function MenuItemForm({
     defaultValues: {
       name: item?.name ?? "",
       price: item ? toMajorUnits(item.price) : undefined,
-      categoryId: item?.categoryId ?? UNCATEGORIZED,
+      categoryIds: item?.categories?.map((c) => c.id) ?? [],
       description: item?.description ?? "",
       currency: item?.currency ?? defaultCurrency ?? "",
       isEnabled: item?.isEnabled ?? true,
@@ -92,7 +83,7 @@ export function MenuItemForm({
         form.reset({
           name: "",
           price: undefined,
-          categoryId: UNCATEGORIZED,
+          categoryIds: [],
           description: "",
           currency: defaultCurrency ?? "",
           isEnabled: true,
@@ -172,28 +163,68 @@ export function MenuItemForm({
 
         <FormField
           control={form.control}
-          name="categoryId"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Category</FormLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
+          name="categoryIds"
+          render={({ field }) => {
+            const selectedIds = field.value ?? [];
+            const toggleCategory = (id: string) => {
+              if (selectedIds.includes(id)) {
+                field.onChange(selectedIds.filter((v) => v !== id));
+              } else {
+                field.onChange([...selectedIds, id]);
+              }
+            };
+
+            return (
+              <FormItem>
+                <div className="flex items-center justify-between gap-2">
+                  <FormLabel>Categories</FormLabel>
+                  {selectedIds.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => field.onChange([])}
+                      className="text-xs text-muted-foreground hover:text-foreground"
+                    >
+                      Clear ({selectedIds.length})
+                    </button>
+                  ) : null}
+                </div>
                 <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Choose a category" />
-                  </SelectTrigger>
+                  {categories.length === 0 ? (
+                    <p className="rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground">
+                      No categories yet. This item will be uncategorised.
+                    </p>
+                  ) : (
+                    <div className="flex flex-wrap gap-2 rounded-md border p-3">
+                      {categories.map((c) => {
+                        const checked = selectedIds.includes(c.id);
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => toggleCategory(c.id)}
+                            aria-pressed={checked}
+                            className={cn(
+                              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                              checked
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-input bg-background text-foreground hover:bg-accent",
+                            )}
+                          >
+                            {checked ? <CheckIcon className="size-3" /> : null}
+                            {c.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </FormControl>
-                <SelectContent>
-                  <SelectItem value={UNCATEGORIZED}>Uncategorised</SelectItem>
-                  {categories.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
+                <FormDescription>
+                  Select one or more categories, or leave empty for uncategorised.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            );
+          }}
         />
 
         <FormField
@@ -367,5 +398,3 @@ export function MenuItemForm({
     </Form>
   );
 }
-
-export { UNCATEGORIZED };
