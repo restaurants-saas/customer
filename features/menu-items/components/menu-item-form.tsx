@@ -325,7 +325,7 @@ export function MenuItemForm({
             </label>
           </div>
           <FormDescription>
-            PNG or JPG, up to 5&nbsp;MB each.{" "}
+            PNG, JPG, or WebP, up to 5&nbsp;MB each.{" "}
             {mode === "create"
               ? "Images upload after the item is created."
               : "New images upload when you save."}
