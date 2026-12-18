@@ -131,14 +131,17 @@ export default function MenuItemsPage() {
     };
   }
 
-  async function uploadFiles(menuItemId: string, files: File[]) {
+  async function uploadFiles(menuItemId: string, files: File[]): Promise<number> {
+    let failedCount = 0;
     for (const file of files) {
       try {
         await uploadImage.mutateAsync({ menuItemId, file });
       } catch (error) {
+        failedCount += 1;
         toast.error(getApiErrorMessage(error, `Couldn't upload ${file.name}`));
       }
     }
+    return failedCount;
   }
 
   async function handleSubmit(
@@ -150,12 +153,28 @@ export default function MenuItemsPage() {
       const payload = buildPayload(values);
       if (editingItem) {
         await updateMutation.mutateAsync({ id: editingItem.id, payload });
-        if (files.length) await uploadFiles(editingItem.id, files);
-        toast.success("Menu item updated");
+        const failedUploads = files.length
+          ? await uploadFiles(editingItem.id, files)
+          : 0;
+        if (failedUploads === 0) {
+          toast.success("Menu item updated");
+        } else {
+          toast.warning(
+            `Menu item updated, but ${failedUploads} image upload${failedUploads > 1 ? "s" : ""} failed`,
+          );
+        }
       } else {
         const created = await createMutation.mutateAsync(payload);
-        if (files.length) await uploadFiles(created.id, files);
-        toast.success("Menu item created");
+        const failedUploads = files.length
+          ? await uploadFiles(created.id, files)
+          : 0;
+        if (failedUploads === 0) {
+          toast.success("Menu item created");
+        } else {
+          toast.warning(
+            `Menu item created, but ${failedUploads} image upload${failedUploads > 1 ? "s" : ""} failed`,
+          );
+        }
       }
       if (!keepOpen) {
         setFormOpen(false);
